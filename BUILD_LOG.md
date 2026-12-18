@@ -9,7 +9,15 @@
 ## Day 2
 2026-12-17
 **Hours worked:** 4
-**Shipped today:** Built the verified 6-provider pricing catalog (`lib/pricing.ts`), documented `PRICING_SOURCES.md` and `MODEL_TIERS.md`, implemented the deterministic non-double-counting cost engine (`lib/cost-engine.ts`), added Zod v4 intake validation (`lib/intake-schema.ts`) and IP/daily-budget rate limiting (`lib/rate-limit.ts`), and wrote 9 unit tests (10 total passing).
-**Learned:** How sequential lever waterfalls prevent double-counting between downgrade, routing, caching, and batch discounts, and how to validate LLM outputs against strict model ID enums with Zod v4.
-**Stuck on:** (Write honestly what tripped you up today, or "None.")
+**Shipped today:** Created `lib/types.ts` and the verified 17-model, 6-provider pricing catalog (`lib/pricing.ts`), wrote `PRICING_SOURCES.md` and `MODEL_TIERS.md`, built the deterministic 5-lever waterfall cost engine (`lib/cost-engine.ts`) with 6 unit tests (`tests/cost-engine.test.ts`), and added Zod v4 intake validation (`lib/intake-schema.ts`) plus IP rate limiting & the $5/day LLM budget cap (`lib/rate-limit.ts`) with 3 tests (`tests/intake-schema.test.ts`).
+**Learned:** How sequential lever waterfalls prevent double-counting across downgrade, routing, caching, and batch discounts, and how to validate LLM outputs against strict model ID enums in Zod v4.
+**Stuck on:** Handling provider-specific pricing quirks accurately (Anthropic's 1.25x cache write fee and DeepSeek lacking a dedicated Batch API), and remembering to update `BUILD_LOG.md` before pushing the first Day 2 commit.
 **Tomorrow:** Build `/api/intake` with Gemini structured JSON output + fallback, document `PROMPTS.md`, and build the multi-line Workload Input Form with `localStorage` persistence.
+
+## Day 3
+2026-12-18
+**Hours worked:** 3.5
+**Shipped today:** Built `/api/intake` using `@google/genai` (`gemini-3.5-flash-lite` structured JSON output, 12s timeout, IP rate limiting, $5/day budget cap, and manual fallback), created `lib/intake-prompt.ts`, `lib/workload-storage.ts`, `components/WorkloadWorkspace.tsx`, updated `app/page.tsx` and `app/layout.tsx`, and wrote `PROMPTS.md`.
+**Learned:** Why Gemini constrained decoding hits state-explosion limits with large enums and numeric bounds (requiring a lightweight decoding schema + strict server-side Zod v4 validation), how `useSyncExternalStore` keeps `localStorage` SSR-safe, and why `app/layout.tsx` must export both `metadata` and `RootLayout`.
+**Stuck on:** Hit `400 INVALID_ARGUMENT` errors from Gemini (`gemini-2.5-flash` retired, `thinkingBudget: 0` unsupported on `gemini-3.5-flash-lite`, and `z.toJSONSchema()` exceeding schema state limits), implicit-`any` errors before creating `lib/workload-storage.ts`, and briefly overwrote `RootLayout` in `app/layout.tsx`.
+**Tomorrow:** Build the full Results Page with Recharts lever chart, per-line Top 3 model comparison, >$1k Meterline vs. <$50 honest CTAs, Supabase Postgres persistence, `/report/[id]`, and dynamic OG image (`/api/og`).

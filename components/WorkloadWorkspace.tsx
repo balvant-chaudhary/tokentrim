@@ -10,6 +10,7 @@ import {
   Calculator,
   Loader2,
 } from "lucide-react";
+import ResultsView from "./ResultsView";
 import { PROVIDERS, getModelsByProvider } from "@/lib/pricing";
 import { analyzeWorkload } from "@/lib/cost-engine";
 import { MAX_INTAKE_CHARS } from "@/lib/intake-schema";
@@ -82,12 +83,17 @@ export default function WorkloadWorkspace() {
     message: string;
   } | null>(null);
   const [report, setReport] = useState<OptimizationReport | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   const updateLine = <K extends keyof WorkloadLine>(
     lineId: string,
     field: K,
     value: WorkloadLine[K]
   ) => {
+    setShareUrl(null);
+    setShareError(null);
     const next = lines.map((line) => {
       if (line.id !== lineId) return line;
       const updated: WorkloadLine = {
@@ -109,10 +115,14 @@ export default function WorkloadWorkspace() {
   };
 
   const addLine = () => {
+    setShareUrl(null);
+    setShareError(null);
     saveWorkloadLines([...lines, createEmptyLine(lines.length + 1)]);
   };
 
   const removeLine = (lineId: string) => {
+    setShareUrl(null);
+    setShareError(null);
     if (lines.length <= 1) return;
     saveWorkloadLines(lines.filter((l) => l.id !== lineId));
   };
@@ -121,6 +131,8 @@ export default function WorkloadWorkspace() {
     saveWorkloadLines(DEFAULT_WORKLOAD_LINES);
     setReport(null);
     setIntakeNotice(null);
+    setShareUrl(null);
+    setShareError(null);
   };
 
   const handleExtract = async () => {
@@ -159,6 +171,8 @@ export default function WorkloadWorkspace() {
 
       saveWorkloadLines(data.lines);
       setReport(null);
+      setShareUrl(null);
+      setShareError(null);
       setIntakeNotice({
         type: "success",
         message: `Extracted ${data.lines.length} workload line(s). Fields marked "Inferred" were estimated — review or edit them before calculating.`,
@@ -177,6 +191,33 @@ export default function WorkloadWorkspace() {
   const handleCalculate = () => {
     const calculated = analyzeWorkload(lines);
     setReport(calculated);
+    setShareUrl(null);
+    setShareError(null);
+  };
+
+  const handleCreateShareLink = async () => {
+    setIsSharing(true);
+    setShareError(null);
+    try {
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines }),
+      });
+      const data = (await res.json()) as {
+        publicUrl?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.publicUrl) {
+        setShareError(data.error ?? "Could not generate shareable link.");
+        return;
+      }
+      setShareUrl(data.publicUrl);
+    } catch {
+      setShareError("Network error while creating shareable link.");
+    } finally {
+      setIsSharing(false);
+    }
   };
 
   const isInferred = (line: WorkloadLine, field: string) =>
@@ -609,33 +650,16 @@ export default function WorkloadWorkspace() {
         </div>
       </section>
 
-      {/* Quick Deterministic Output Preview (Upgraded to Full Results + Charts on Day 4) */}
+      {/* Full Results Dashboard + Lever Chart + Shareable Link */}
       {report && (
-        <section className="rounded-2xl border border-emerald-500/40 bg-slate-900 p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-emerald-400">
-            Instant Cost Breakdown Preview
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-950 p-4">
-              <p className="text-xs text-slate-400">Current Monthly Spend</p>
-              <p className="mt-1 text-2xl font-bold text-white">
-                ${report.totals.currentMonthly.toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-xl bg-slate-950 p-4">
-              <p className="text-xs text-slate-400">Optimized Monthly Spend</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-400">
-                ${report.totals.optimizedMonthly.toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-xl bg-slate-950 p-4">
-              <p className="text-xs text-slate-400">Potential Annual Savings</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-300">
-                ${report.totals.annualSavings.toLocaleString()}/yr
-              </p>
-            </div>
-          </div>
-        </section>
+        <ResultsView
+          report={report}
+          lines={lines}
+          shareUrl={shareUrl}
+          isSharing={isSharing}
+          shareError={shareError}
+          onCreateShareLink={handleCreateShareLink}
+        />
       )}
     </div>
   );

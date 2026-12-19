@@ -21,3 +21,11 @@
 **Learned:** Why Gemini constrained decoding hits state-explosion limits with large enums and numeric bounds (requiring a lightweight decoding schema + strict server-side Zod v4 validation), how `useSyncExternalStore` keeps `localStorage` SSR-safe, and why `app/layout.tsx` must export both `metadata` and `RootLayout`.
 **Stuck on:** Hit `400 INVALID_ARGUMENT` errors from Gemini (`gemini-2.5-flash` retired, `thinkingBudget: 0` unsupported on `gemini-3.5-flash-lite`, and `z.toJSONSchema()` exceeding schema state limits), implicit-`any` errors before creating `lib/workload-storage.ts`, and briefly overwrote `RootLayout` in `app/layout.tsx`.
 **Tomorrow:** Build the full Results Page with Recharts lever chart, per-line Top 3 model comparison, >$1k Meterline vs. <$50 honest CTAs, Supabase Postgres persistence, `/report/[id]`, and dynamic OG image (`/api/og`).
+
+## Day 4
+2026-12-19
+**Hours worked:** 3
+**Shipped today:** Built the full Results Dashboard (`components/ResultsView.tsx`) with Recharts lever waterfall chart (`components/LeverChart.tsx`), per-line breakdowns, Top 3 model comparison tables, conditional >$1k Meterline and <$50 honest banners, set up Supabase Postgres (`reports` and `leads` tables with RLS), added server-side report saving (`app/api/reports/route.ts`), public shareable report page (`app/report/[id]/page.tsx`), and dynamic Open Graph image generation (`app/api/og/route.tsx`).
+**Learned:** How Next.js 16 `cacheComponents` works with dynamic `params` inside `<Suspense>`, how separating `reports` and `leads` tables prevents PII leaks on public URLs, and why theoretical 90%+ savings estimates need clear same-provider alternatives and eval caveats to feel credible to real CTOs.
+**Stuck on:** Hit a Dark Reader browser extension hydration warning (fixed with `darkreader-lock` metadata) and a Supabase `PGRST125` error caused by including `/rest/v1` in `NEXT_PUBLIC_SUPABASE_URL` (fixed by using the bare project origin URL).
+**Tomorrow:** Wire up Lead Capture (email + optional company/role/spend band + "notify me when prices drop") with Supabase + Resend emails, add a "stay on current provider" toggle/realism caveat, deploy live to Vercel, and run Lighthouse mobile audits.

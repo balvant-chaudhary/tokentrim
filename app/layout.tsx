@@ -13,9 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+  ),
   title: "TokenTrim by Meterline — LLM API Cost Optimizer",
   description:
     "Free deterministic LLM API cost audit across 6 providers: model downgrades, routing, prompt caching, and batch pricing.",
+  other: {
+    "darkreader-lock": "true",
+  },  
 };
 
 export default function RootLayout({

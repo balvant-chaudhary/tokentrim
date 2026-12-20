@@ -174,4 +174,26 @@ describe("Deterministic Cost Engine", () => {
       1
     );
   });
+
+  it("restricts downgrade and routing to the current provider when stayOnCurrentProvider is enabled", () => {
+    const line: WorkloadLine = {
+      id: "line-7",
+      label: "OpenAI Locked Code Gen",
+      provider: "openai",
+      modelId: "gpt-6.3-astra",
+      requestsPerMonth: 25_000,
+      avgInputTokens: 1_500,
+      avgOutputTokens: 600,
+      taskType: "code",
+      qualityRequirement: "frontier",
+      repeatedPrefixShare: 0.3,
+      batchableShare: 0,
+    };
+
+    const result = analyzeWorkloadLine(line, { stayOnCurrentProvider: true });
+    expect(result.recommendedModelId).toBe("gpt-6.2-sol");
+    expect(result.topOptions.every((opt) => opt.providerName === "OpenAI")).toBe(
+      true
+    );
+  });
 });

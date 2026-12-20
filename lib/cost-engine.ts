@@ -25,6 +25,10 @@ export const ROUTING_EASY_SPLIT: Record<TaskType, number> = {
   agentic: 0.2,
 };
 
+export interface AnalyzeOptions {
+  stayOnCurrentProvider?: boolean;
+}
+
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
@@ -128,7 +132,10 @@ function buildLineReason(
   return `Combining ${joined} cuts this line's bill by $${round2(savings.totalMonthly).toLocaleString()}/mo without dropping below your quality requirement.`;
 }
 
-export function analyzeWorkloadLine(line: WorkloadLine): LineCostBreakdown {
+export function analyzeWorkloadLine(
+  line: WorkloadLine,
+  options: AnalyzeOptions = {}
+): LineCostBreakdown {
   const currentModel = getModelById(line.modelId);
   if (!currentModel) {
     throw new Error(`Unknown model ID: ${line.modelId}`);
@@ -143,11 +150,14 @@ export function analyzeWorkloadLine(line: WorkloadLine): LineCostBreakdown {
   // Baseline: Cost 0 on current model
   const cost0 = calcRawMonthlyCost(currentModel, requests, avgIn, avgOut);
 
-  // Lever 1: Model Downgrade
+  // Lever 1: Model Downgrade (optionally restricted to current provider)
   const minTier = getMinimumTier(line.qualityRequirement);
-  const eligibleModels = MODELS.filter(
-    (m) => m.taskQuality[line.taskType] >= minTier
-  )
+  const candidatePool = options.stayOnCurrentProvider
+    ? MODELS.filter((m) => m.provider === currentModel.provider)
+    : MODELS;
+
+  const eligibleModels = candidatePool
+    .filter((m) => m.taskQuality[line.taskType] >= minTier)
     .map((model) => ({
       model,
       rawCost: calcRawMonthlyCost(model, requests, avgIn, avgOut),
@@ -164,8 +174,24 @@ export function analyzeWorkloadLine(line: WorkloadLine): LineCostBreakdown {
   const cost1 = shouldDowngrade ? cheapestEligible.rawCost : cost0;
   const downgradeSavings = Math.max(0, cost0 - cost1);
 
-  // Lever 2: Routing (only if recommended model is not already small)
-  const smallModel = getCheapestSmallModel();
+  // Lever 2: Routing (strictly same-provider small model if stayOnCurrentProvider is enabled)
+  let smallModel: ModelSpec;
+  if (options.stayOnCurrentProvider) {
+    const sameProviderSmall = MODELS.filter(
+      (m) => m.provider === currentModel.provider && m.sizeTier === "small"
+    );
+    smallModel =
+      sameProviderSmall.length > 0
+        ? sameProviderSmall.reduce((cheapest, cur) =>
+            cur.inputPer1M + cur.outputPer1M <
+            cheapest.inputPer1M + cheapest.outputPer1M
+              ? cur
+              : cheapest
+          )
+        : recommendedModel;
+  } else {
+    smallModel = getCheapestSmallModel();
+  }
   const smallRawCost = calcRawMonthlyCost(smallModel, requests, avgIn, avgOut);
 
   let routeShare = 0;
@@ -257,8 +283,11 @@ export function analyzeWorkloadLine(line: WorkloadLine): LineCostBreakdown {
   };
 }
 
-export function analyzeWorkload(lines: WorkloadLine[]): OptimizationReport {
-  const results = lines.map(analyzeWorkloadLine);
+export function analyzeWorkload(
+  lines: WorkloadLine[],
+  options: AnalyzeOptions = {}
+): OptimizationReport {
+  const results = lines.map((line) => analyzeWorkloadLine(line, options));
 
   const currentMonthly = results.reduce((s, r) => s + r.currentMonthlyCost, 0);
   const optimizedMonthly = results.reduce(

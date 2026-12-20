@@ -14,6 +14,7 @@ const SaveReportLineSchema = ExtractedLineSchema.extend({
 
 const SaveReportRequestSchema = z.object({
   lines: z.array(SaveReportLineSchema).min(1).max(10),
+  stayOnCurrentProvider: z.boolean().optional(),
 });
 
 function getClientIp(req: NextRequest): string {
@@ -73,7 +74,9 @@ export async function POST(req: NextRequest) {
       })
     );
 
-    const report = analyzeWorkload(normalizedLines);
+    const report = analyzeWorkload(normalizedLines, {
+      stayOnCurrentProvider: parsed.data.stayOnCurrentProvider ?? false,
+    });
     const id = randomBytes(8).toString("hex");
 
     const { error } = await supabase.from("reports").insert({

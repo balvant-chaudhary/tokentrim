@@ -15,16 +15,19 @@ import {
   TrendingDown,
 } from "lucide-react";
 import LeverChart from "./LeverChart";
+import LeadCaptureCard from "./LeadCaptureCard";
 import { OptimizationReport, QualityTier, WorkloadLine } from "@/lib/types";
 
 interface ResultsViewProps {
   report: OptimizationReport;
   lines: WorkloadLine[];
   isPublicView?: boolean;
+  stayOnCurrentProvider?: boolean;
   shareUrl?: string | null;
   isSharing?: boolean;
   shareError?: string | null;
   onCreateShareLink?: () => void;
+  onShareUrlReady?: (url: string) => void;
 }
 
 function formatMoney(value: number): string {
@@ -60,10 +63,12 @@ export default function ResultsView({
   report,
   lines,
   isPublicView = false,
+  stayOnCurrentProvider = false,
   shareUrl,
   isSharing = false,
   shareError,
   onCreateShareLink,
+  onShareUrlReady,
 }: ResultsViewProps) {
   const [copied, setCopied] = useState(false);
 
@@ -248,9 +253,13 @@ export default function ResultsView({
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : (
-                <span className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-4 py-2.5 text-xs font-semibold text-emerald-200">
-                  Save &amp; Book Call (Email capture wired on Day 5)
-                </span>
+                <a
+                  href="#lead-capture-form"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+                >
+                  Save &amp; Book Meterline Call
+                  <ArrowRight className="h-4 w-4" />
+                </a>
               )}
             </div>
           </div>
@@ -274,12 +283,17 @@ export default function ResultsView({
                 prices or launch cheaper models for your stack?
               </p>
             </div>
-            <div className="shrink-0">
-              <span className="inline-flex items-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-2.5 text-xs font-semibold text-sky-200">
-                <Bell className="h-4 w-4" />
-                Notify me when prices drop (Day 5)
-              </span>
-            </div>
+            {!isPublicView && (
+              <div className="shrink-0">
+                <a
+                  href="#lead-capture-form"
+                  className="inline-flex items-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-2.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+                >
+                  <Bell className="h-4 w-4" />
+                  Notify me when prices drop
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -385,9 +399,15 @@ export default function ResultsView({
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-900/90 text-slate-400">
                     <tr>
-                      <th className="px-3.5 py-2.5 font-medium">Top Model Option</th>
-                      <th className="px-3.5 py-2.5 font-medium">Raw Monthly Cost</th>
-                      <th className="px-3.5 py-2.5 font-medium">Quality Tier</th>
+                      <th className="px-3.5 py-2.5 font-medium">
+                        Top Model Option
+                      </th>
+                      <th className="px-3.5 py-2.5 font-medium">
+                        Raw Monthly Cost
+                      </th>
+                      <th className="px-3.5 py-2.5 font-medium">
+                        Quality Tier
+                      </th>
                       <th className="px-3.5 py-2.5 font-medium">Trade-off</th>
                     </tr>
                   </thead>
@@ -421,6 +441,26 @@ export default function ResultsView({
           );
         })}
       </div>
+
+      {/* Realism & Eval Caveat */}
+      <p className="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-xs text-slate-400">
+        <strong className="text-slate-200">Methodology note:</strong> Savings
+        represent upper-bound estimates from verified December 2026 provider
+        pricing and task-level quality tiers. Always benchmark a candidate model
+        on your own 50–100 golden eval prompts before switching production
+        traffic.
+      </p>
+
+      {/* Feature 5: Lead Capture + Transactional Email */}
+      {!isPublicView && (
+        <LeadCaptureCard
+          report={report}
+          lines={lines}
+          stayOnCurrentProvider={stayOnCurrentProvider}
+          existingShareUrl={shareUrl}
+          onReportCreated={onShareUrlReady}
+        />
+      )}
     </section>
   );
 }

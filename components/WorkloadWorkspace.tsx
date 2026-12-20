@@ -86,6 +86,7 @@ export default function WorkloadWorkspace() {
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
+  const [stayOnCurrentProvider, setStayOnCurrentProvider] = useState(false);
 
   const updateLine = <K extends keyof WorkloadLine>(
     lineId: string,
@@ -133,6 +134,7 @@ export default function WorkloadWorkspace() {
     setIntakeNotice(null);
     setShareUrl(null);
     setShareError(null);
+    setStayOnCurrentProvider(false);
   };
 
   const handleExtract = async () => {
@@ -189,7 +191,7 @@ export default function WorkloadWorkspace() {
   };
 
   const handleCalculate = () => {
-    const calculated = analyzeWorkload(lines);
+    const calculated = analyzeWorkload(lines, { stayOnCurrentProvider });
     setReport(calculated);
     setShareUrl(null);
     setShareError(null);
@@ -202,7 +204,7 @@ export default function WorkloadWorkspace() {
       const res = await fetch("/api/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines }),
+        body: JSON.stringify({ lines, stayOnCurrentProvider }),
       });
       const data = (await res.json()) as {
         publicUrl?: string;
@@ -638,7 +640,32 @@ export default function WorkloadWorkspace() {
           );
         })}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              checked={stayOnCurrentProvider}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setStayOnCurrentProvider(checked);
+                setShareUrl(null);
+                setShareError(null);
+                if (report) {
+                  setReport(
+                    analyzeWorkload(lines, { stayOnCurrentProvider: checked })
+                  );
+                }
+              }}
+              className="h-4 w-4 rounded border-slate-600 bg-slate-950 accent-emerald-500"
+            />
+            <span>
+              Stay on current provider only{" "}
+              <span className="text-xs text-slate-400">
+                (same-vendor drop-in downgrades only)
+              </span>
+            </span>
+          </label>
+
           <button
             type="button"
             onClick={handleCalculate}
@@ -655,10 +682,12 @@ export default function WorkloadWorkspace() {
         <ResultsView
           report={report}
           lines={lines}
+          stayOnCurrentProvider={stayOnCurrentProvider}
           shareUrl={shareUrl}
           isSharing={isSharing}
           shareError={shareError}
           onCreateShareLink={handleCreateShareLink}
+          onShareUrlReady={setShareUrl}
         />
       )}
     </div>

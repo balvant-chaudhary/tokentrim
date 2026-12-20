@@ -29,3 +29,11 @@
 **Learned:** How Next.js 16 `cacheComponents` works with dynamic `params` inside `<Suspense>`, how separating `reports` and `leads` tables prevents PII leaks on public URLs, and why theoretical 90%+ savings estimates need clear same-provider alternatives and eval caveats to feel credible to real CTOs.
 **Stuck on:** Hit a Dark Reader browser extension hydration warning (fixed with `darkreader-lock` metadata) and a Supabase `PGRST125` error caused by including `/rest/v1` in `NEXT_PUBLIC_SUPABASE_URL` (fixed by using the bare project origin URL).
 **Tomorrow:** Wire up Lead Capture (email + optional company/role/spend band + "notify me when prices drop") with Supabase + Resend emails, add a "stay on current provider" toggle/realism caveat, deploy live to Vercel, and run Lighthouse mobile audits.
+
+## Day 5
+2026-12-20
+**Hours worked:** 3
+**Shipped today:** Added Lead Capture (`components/LeadCaptureCard.tsx`, `app/api/leads/route.ts`) saving private leads into Supabase's `leads` table and delivering permanent report URLs via Resend (`lib/email.ts`), implemented the "Stay on current provider only" realism toggle across `lib/cost-engine.ts`, `/api/reports`, and the UI with a new unit test (10/10 passing), added the eval-benchmark methodology caveat, and wired conditional CTA links directly to the lead form.
+**Learned:** How to lazy-instantiate Resend inside server handlers so CI/builds succeed without email keys, how to handle Resend sandbox restrictions gracefully so leads always persist to Postgres even if external delivery is blocked, and how constraining both downgrade and routing pools to the current provider gives vendor-locked teams realistic drop-in estimates.
+**Stuck on:** Initially forgot to restrict the Level 2 routing small-model pool to the current provider when `stayOnCurrentProvider` was enabled, and missed wiring `LeadCaptureCard` and the `#lead-capture-form` anchors on the first pass of `ResultsView.tsx`.
+**Tomorrow:** Write all remaining engineering & entrepreneurial documentation (`README.md`, `ARCHITECTURE.md`, `TESTS.md`, `RETRO.md`, `CUSTOMER_CONVERSATIONS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`), capture screenshots + demo video, verify Lighthouse mobile scores, and submit.

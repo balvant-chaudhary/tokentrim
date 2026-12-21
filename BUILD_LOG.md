@@ -37,3 +37,11 @@
 **Learned:** How to lazy-instantiate Resend inside server handlers so CI/builds succeed without email keys, how to handle Resend sandbox restrictions gracefully so leads always persist to Postgres even if external delivery is blocked, and how constraining both downgrade and routing pools to the current provider gives vendor-locked teams realistic drop-in estimates.
 **Stuck on:** Initially forgot to restrict the Level 2 routing small-model pool to the current provider when `stayOnCurrentProvider` was enabled, and missed wiring `LeadCaptureCard` and the `#lead-capture-form` anchors on the first pass of `ResultsView.tsx`.
 **Tomorrow:** Write all remaining engineering & entrepreneurial documentation (`README.md`, `ARCHITECTURE.md`, `TESTS.md`, `RETRO.md`, `CUSTOMER_CONVERSATIONS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`), capture screenshots + demo video, verify Lighthouse mobile scores, and submit.
+
+## Day 6
+2026-12-21
+**Hours worked:** 3
+**Shipped today:** Deployed TokenTrim live to Vercel (`https://tokentrim-smoky.vercel.app`), fixed a missing `https://` scheme in `NEXT_PUBLIC_APP_URL` during initial redeploy, smoke-tested all 5 production flows in Incognito (AI intake, same-provider toggle, public shareable report, dynamic 1200×630 OG PNG, and Resend email delivery), fixed unassociated form labels in `WorkloadWorkspace.tsx` to lift Mobile Lighthouse Accessibility from 88 to 100 (final scores: 99 Performance / 100 Accessibility / 100 Best Practices), captured screenshots and a 90s demo video, and completed all engineering and entrepreneurial documentation.
+**Learned:** How `new URL()` in Next.js `metadataBase` enforces strict protocol schemes at build time, how missing `htmlFor`/`id` bindings cost 12 Lighthouse Accessibility points on dynamic multi-line forms, and how to pair engineering metrics with GTM and unit-economics models.
+**Stuck on:** Initial Vercel production build failed with `ERR_INVALID_URL` because `NEXT_PUBLIC_APP_URL` lacked `https://`, and the first Mobile Lighthouse pass scored 88 on Accessibility until all 9 workload form fields were explicitly linked via `htmlFor`/`id`.
+**Tomorrow:** Post-submission follow-up: complete additional developer outreach, verify a custom domain on Resend for external email delivery, and collect real usage analytics.

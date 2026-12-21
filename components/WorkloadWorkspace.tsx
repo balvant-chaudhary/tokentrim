@@ -372,10 +372,11 @@ export default function WorkloadWorkspace() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {/* Provider */}
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-provider`} className="mb-1 block text-xs font-medium text-slate-300">
                     Current Provider
                   </label>
                   <select
+                    id={`${line.id}-provider`}
                     value={line.provider}
                     onChange={(e) =>
                       updateLine(
@@ -396,7 +397,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Model */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-model`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>Current Model</span>
                     {isInferred(line, "modelId") && (
                       <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -405,6 +406,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <select
+                    id={`${line.id}-model`}
                     value={line.modelId}
                     onChange={(e) =>
                       updateLine(line.id, "modelId", e.target.value)
@@ -425,7 +427,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Requests / month */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-requests`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>Requests / Month</span>
                     {isInferred(line, "requestsPerMonth") && (
                       <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -434,6 +436,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <input
+                    id={`${line.id}-requests`}
                     type="number"
                     min={1}
                     value={line.requestsPerMonth}
@@ -454,7 +457,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Avg Input Tokens */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-input-tokens`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>Avg Input Tokens / Req</span>
                     {isInferred(line, "avgInputTokens") && (
                       <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -463,6 +466,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <input
+                    id={`${line.id}-input-tokens`}
                     type="number"
                     min={1}
                     value={line.avgInputTokens}
@@ -483,7 +487,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Avg Output Tokens */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-output-tokens`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>Avg Output Tokens / Req</span>
                     {isInferred(line, "avgOutputTokens") && (
                       <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -492,6 +496,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <input
+                    id={`${line.id}-output-tokens`}
                     type="number"
                     min={1}
                     value={line.avgOutputTokens}
@@ -512,7 +517,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Task Type */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-task-type`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>Task Type</span>
                     {isInferred(line, "taskType") && (
                       <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -521,6 +526,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <select
+                    id={`${line.id}-task-type`}
                     value={line.taskType}
                     onChange={(e) =>
                       updateLine(line.id, "taskType", e.target.value as TaskType)
@@ -541,7 +547,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Quality Requirement */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-quality`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>Quality Requirement</span>
                     {isInferred(line, "qualityRequirement") && (
                       <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -550,6 +556,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <select
+                    id={`${line.id}-quality`}
                     value={line.qualityRequirement}
                     onChange={(e) =>
                       updateLine(
@@ -574,7 +581,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Repeated Prefix Share (Prompt Caching) */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-caching`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>
                       Repeated Prefix (Caching):{" "}
                       <strong className="text-white">
@@ -588,6 +595,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <input
+                    id={`${line.id}-caching`}
                     type="range"
                     min={0}
                     max={100}
@@ -606,7 +614,7 @@ export default function WorkloadWorkspace() {
 
                 {/* Batchable Share (24h Async) */}
                 <div>
-                  <label className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
+                  <label htmlFor={`${line.id}-batch`} className="mb-1 flex items-center justify-between text-xs font-medium text-slate-300">
                     <span>
                       Can Wait 24h (Batch):{" "}
                       <strong className="text-white">
@@ -620,6 +628,7 @@ export default function WorkloadWorkspace() {
                     )}
                   </label>
                   <input
+                    id={`${line.id}-batch`}
                     type="range"
                     min={0}
                     max={100}

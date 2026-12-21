@@ -1,3 +1,4 @@
+
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import { getPublicReportById } from "@/lib/supabase";
@@ -53,6 +54,7 @@ export async function GET(req: NextRequest) {
           >
             TokenTrim by Meterline · LLM Cost Audit
           </div>
+
           {record && (
             <div style={{ display: "flex", color: "#94a3b8", fontSize: "22px" }}>
               {lineCount} workload line{lineCount === 1 ? "" : "s"} audited
@@ -66,6 +68,7 @@ export async function GET(req: NextRequest) {
             <div style={{ display: "flex", color: "#94a3b8", fontSize: "28px" }}>
               Potential Annual LLM API Savings
             </div>
+
             <div
               style={{
                 display: "flex",
@@ -77,6 +80,7 @@ export async function GET(req: NextRequest) {
             >
               {formatUsd(annualSavings)}/yr
             </div>
+
             <div
               style={{
                 display: "flex",
@@ -89,7 +93,9 @@ export async function GET(req: NextRequest) {
               <div style={{ display: "flex" }}>
                 Current: {formatUsd(currentMonthly)}/mo
               </div>
+
               <div style={{ display: "flex", color: "#10b981" }}>→</div>
+
               <div style={{ display: "flex", color: "#6ee7b7", fontWeight: 700 }}>
                 Optimized: {formatUsd(optimizedMonthly)}/mo
               </div>
@@ -108,6 +114,7 @@ export async function GET(req: NextRequest) {
             >
               Stop overpaying for frontier LLM APIs.
             </div>
+
             <div style={{ display: "flex", fontSize: "28px", color: "#94a3b8" }}>
               Deterministic audit across 6 providers: downgrades, routing,
               caching &amp; batch pricing.
@@ -129,6 +136,7 @@ export async function GET(req: NextRequest) {
           <div style={{ display: "flex" }}>
             Deterministic Math · Zero Double-Counting
           </div>
+
           <div style={{ display: "flex", color: "#94a3b8" }}>
             tokentrim · Powered by Meterline
           </div>
@@ -138,6 +146,10 @@ export async function GET(req: NextRequest) {
     {
       width: 1200,
       height: 630,
+      headers: {
+        "Cache-Control":
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+      },
     }
   );
 }
